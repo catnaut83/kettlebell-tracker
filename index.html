@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kettlebell Sport Tracker — GitHub Sync</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --card-2: #1e222b;
+      --border: #2a303c;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    h1 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; }
+    .subtitle { font-size: 0.85rem; color: var(--muted); }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .sync-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--green);
+    }
+    .sync-dot.saving { background: var(--accent); animation: pulse 1s infinite; }
+    .sync-dot.error { background: var(--red); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary { background: var(--accent); color: #0f1115; border-color: var(--accent); }
+    button.primary:hover { filter: brightness(1.08); }
+    button.success { background: var(--green); color: #0f1115; border-color: var(--green); }
+    button.danger { background: var(--red-soft); color: #fca5a5; border-color: rgba(239, 68, 68, 0.4); }
+    button.danger:hover { background: var(--red); color: #fff; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .tab {
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .level-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge.amber { background: var(--accent-soft); color: var(--accent); }
+    .badge.green { background: var(--green-soft); color: var(--green); }
+    .badge.red { background: var(--red-soft); color: var(--red); }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: var(--card-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      transition: width 0.3s ease;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .lift-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .lift-card.mastered { border-color: rgba(16, 185, 129, 0.55); }
+    .lift-title { font-size: 1.05rem; font-weight: 700; }
+    .lift-meta { font-size: 0.82rem; color: var(--muted); }
+    .sets-display {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin: 4px 0;
+    }
+    .sets-display span { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+    .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .btn-sm { padding: 6px 12px; font-size: 0.85rem; }
+
+    /* Timer */
+    .timer-box {
+      text-align: center;
+      padding: 20px;
+      background: var(--card-2);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .timer-phase {
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .timer-clock {
+      font-size: 3.4rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      margin: 6px 0;
+    }
+    .timer-set-info { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+    .presets { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .preset-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 6px 4px 12px;
+    }
+    .preset-chip button.select-btn {
+      background: transparent;
+      border: none;
+      padding: 4px 2px;
+      font-size: 0.83rem;
+    }
+    .preset-chip button.del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 2px 6px;
+      font-size: 0.8rem;
+    }
+    .preset-chip button.del-btn:hover { color: var(--red); }
+
+    .custom-timer-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      align-items: end;
+      margin-top: 10px;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field-group label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+    /* GPP & Log */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px;
+      background: var(--card-2);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .check-item input { margin-top: 4px; accent-color: var(--accent); width: 16px; height: 16px; }
+    .log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.86rem;
+      gap: 10px;
+    }
+    .log-item:last-child { border-bottom: none; }
+    .hidden { display: none; }
+    input[type="number"], input[type="text"], input[type="password"], select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      width: 100%;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      max-width: 440px;
+      width: 100%;
+    }
+    .modal-card h3 { margin-bottom: 8px; font-size: 1.1rem; }
+    .modal-card p { font-size: 0.86rem; color: var(--muted); margin-bottom: 14px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Kettlebell Sport & GPP Tracker</h1>
+      <div class="subtitle">Progressão por Nivelamento • Log no seu Repositório GitHub</div>
+      <div class="sync-badge">
+        <span class="sync-dot" id="syncDot"></span>
+        <span id="syncText">Buffer local ativo (configure o GitHub para sync na nuvem)</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button onclick="openGhModal()" class="primary">☁️ Sync GitHub</button>
+      <button onclick="exportData()">Exportar JSON</button>
+      <button onclick="openResetModal('blank')" class="danger">Zerar Tudo</button>
+      <button onclick="openResetModal('demo')">Exemplo</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('sport', this)">1. Kettlebell Sport (Seg/Qua/Sex)</button>
+    <button class="tab" onclick="switchTab('timer', this)">2. Cronômetro GS</button>
+    <button class="tab" onclick="switchTab('gpp', this)">3. Força & Barra Fixa (Ter/Qui)</button>
+    <button class="tab" onclick="switchTab('history', this)">4. Histórico</button>
+  </div>
+
+  <!-- ABA 1: KETTLEBELL SPORT -->
+  <section id="tab-sport">
+    <div class="panel">
+      <div class="level-header">
+        <div>
+          <span class="badge amber" id="levelBadge">NÍVEL 1 DE 5</span>
+          <h2 id="levelTitle" style="margin-top:6px; font-size:1.15rem;">Base Técnica: 10 x 1'00" (Descanso 1'00")</h2>
+          <p class="subtitle" id="levelDesc">Complete 100% dos sets limpos nos 4 pilares para desbloquear o Nível 2.</p>
+        </div>
+        <button id="unlockBtn" class="success" onclick="unlockNextLevel()" disabled>
+          🔒 Desbloquear Próximo Nível
+        </button>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="overallProgress" style="width: 0%"></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--muted);">
+        <span id="overallText">0 de 4 movimentos concluídos</span>
+        <span>Regra: repetimos o treino até bater a meta limpa</span>
+      </div>
+    </div>
+
+    <div class="grid" id="liftsGrid"></div>
+  </section>
+
+  <!-- ABA 2: TIMER GS -->
+  <section id="tab-timer" class="hidden">
+    <div class="panel">
+      <h3 style="font-size:1rem; margin-bottom:10px;">Tempos Prontos & Meus Tempos Salvos</h3>
+      <div class="presets" id="presetsContainer"></div>
+
+      <div class="timer-box">
+        <div class="timer-phase" id="timerPhase" style="color: var(--accent);">PRONTO PARA INICIAR</div>
+        <div class="timer-clock" id="timerClock">01:00</div>
+        <div class="timer-set-info" id="timerSetInfo">Set 1 de 10 • Trabalho: 60s | Descanso: 60s</div>
+        <div class="controls" style="justify-content: center;">
+          <button class="primary" id="startTimerBtn" onclick="toggleTimer()">▶ Iniciar</button>
+          <button onclick="resetTimer()">↺ Reiniciar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="font-size:1rem; margin-bottom:4px;">Criar Novo Tempo Personalizado</h3>
+      <p class="subtitle">Salve combinações novas no buffer local e no arquivo <code>treinos-log.json</code> do GitHub.</p>
+      <div class="custom-timer-form">
+        <div class="field-group">
+          <label for="customName">Nome do Preset</label>
+          <input type="text" id="customName" placeholder="Ex: Snatch 45s/45s" />
+        </div>
+        <div class="field-group">
+          <label for="customWork">Trabalho (segundos)</label>
+          <input type="number" id="customWork" value="45" min="5" max="3600" />
+        </div>
+        <div class="field-group">
+          <label for="customRest">Descanso (segundos)</label>
+          <input type="number" id="customRest" value="60" min="0" max="3600" />
+        </div>
+        <div class="field-group">
+          <label for="customSets">Quantidade de Sets</label>
+          <input type="number" id="customSets" value="8" min="1" max="50" />
+        </div>
+        <div class="field-group">
+          <button class="primary" onclick="addCustomPreset()">+ Salvar & Usar</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABA 3: GPP & BARRA FIXA -->
+  <section id="tab-gpp" class="hidden">
+    <div class="panel">
+      <div class="level-header">
+        <div>
+          <h3>Checklist Semanal — Força Funcional & Barra</h3>
+          <p class="subtitle">Marque conforme concluir na Terça e Quinta (reinicie toda segunda-feira)</p>
+        </div>
+        <button onclick="resetGppChecks()">Limpar Checks da Semana</button>
+      </div>
+      <div id="gppList"></div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom: 10px;">Recorde na Barra Fixa (Descida Controlada)</h3>
+      <div class="controls">
+        <select id="pullupGrip" style="width:auto;">
+          <option value="Pronada (Terça)">Pegada Pronada (Terça)</option>
+          <option value="Supinada (Quinta)">Pegada Supinada (Quinta)</option>
+        </select>
+        <input type="number" id="pullupSecs" placeholder="Segundos descendo (ex: 6)" min="1" max="60" style="width:200px;" />
+        <button class="primary" onclick="savePullupRecord()">Salvar Marca</button>
+      </div>
+      <p class="subtitle" id="pullupBestDisplay" style="margin-top:10px;">Melhor marca registrada: —</p>
+    </div>
+  </section>
+
+  <!-- ABA 4: HISTÓRICO -->
+  <section id="tab-history" class="hidden">
+    <div class="panel">
+      <div class="level-header">
+        <h3>Histórico de Sessões Registradas</h3>
+        <button onclick="clearHistoryOnly()" class="danger">Limpar Apenas Histórico</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </section>
+
+  <!-- MODAL CONFIGURAÇÃO GITHUB -->
+  <div id="ghModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Sincronizar com Arquivo no GitHub</h3>
+      <p>Grava e lê automaticamente o arquivo <code>treinos-log.json</code> direto no seu repositório (funciona em qualquer PC ou celular).</p>
+      <div class="field-group">
+        <label>Seu usuário do GitHub</label>
+        <input type="text" id="ghOwner" placeholder="ex: carolinelopez" />
+      </div>
+      <div class="field-group">
+        <label>Nome do Repositório</label>
+        <input type="text" id="ghRepo" placeholder="ex: kettlebell-tracker" />
+      </div>
+      <div class="field-group">
+        <label>Caminho do arquivo de log no repo</label>
+        <input type="text" id="ghPath" value="treinos-log.json" />
+      </div>
+      <div class="field-group">
+        <label>Fine-Grained Personal Access Token (permissão Contents: Read/Write)</label>
+        <input type="password" id="ghToken" placeholder="github_pat_..." />
+      </div>
+      <div class="modal-actions">
+        <button onclick="disconnectGithub()" class="danger">Desconectar</button>
+        <button onclick="closeGhModal()">Cancelar</button>
+        <button class="primary" onclick="saveGithubConfig()">Conectar & Baixar Log</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO DE RESET -->
+  <div id="resetModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3 id="modalTitle">Zerar todos os dados?</h3>
+      <p id="modalDesc">Isso apagará todos os sets registrados, histórico e recordes no buffer e no arquivo do GitHub.</p>
+      <div class="modal-actions">
+        <button onclick="closeResetModal()">Cancelar</button>
+        <button id="modalConfirmBtn" class="danger" onclick="confirmResetAction()">Sim, zerar tudo</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const LEVELS = [
+      {
+        id: 1,
+        title: 'Base Técnica: 10 x 1\'00" (Descanso 1\'00")',
+        desc: 'Construa os 10 sets completos com técnica limpa antes de cortar o descanso.',
+        lifts: [
+          { id: 'jerk12', name: 'Double Jerk (12 kg)', day: 'Segunda', targetSets: 10, work: '1\'00"', rest: '1\'00"', extra: '+ 16 kg: 5x1\' (10s rack / 10s overhead)' },
+          { id: 'dsnatch12', name: 'Double Half Snatch (12 kg)', day: 'Quarta', targetSets: 10, work: '1\'00"', rest: '1\'00"', extra: 'Descer pelo rack para poupar mãos' },
+          { id: 'snatch16', name: 'Snatch Clássico (16 kg)', day: 'Quarta', targetSets: 10, work: '1\'00"', rest: '1\'00"', extra: 'Alternar braços a cada série (5E / 5D)' },
+          { id: 'lc12', name: 'Double Long Cycle (12 kg)', day: 'Sexta', targetSets: 10, work: '1\'00"', rest: '1\'00"', extra: '+ 16 kg: 5x1\' (10s rack / 10s overhead)' }
+        ]
+      },
+      {
+        id: 2,
+        title: 'Densidade 1: 10 x 1\'00" (Descanso 45")',
+        desc: 'Mesmo volume de trabalho com 15s a menos de recuperação entre sets.',
+        lifts: [
+          { id: 'jerk12', name: 'Double Jerk (12 kg)', day: 'Segunda', targetSets: 10, work: '1\'00"', rest: '45"', extra: '+ 16 kg: 5x1\' (5s rack / 5s overhead)' },
+          { id: 'dsnatch12', name: 'Double Half Snatch (12 kg)', day: 'Quarta', targetSets: 10, work: '1\'00"', rest: '45"', extra: 'Ritmo constante 10-12 rpm' },
+          { id: 'snatch16', name: 'Snatch Clássico (16 kg)', day: 'Quarta', targetSets: 10, work: '1\'00"', rest: '45"', extra: 'Alternar braços a cada série' },
+          { id: 'lc12', name: 'Double Long Cycle (12 kg)', day: 'Sexta', targetSets: 10, work: '1\'00"', rest: '45"', extra: '+ 16 kg: 5x1\' (5s rack / 5s overhead)' }
+        ]
+      },
+      {
+        id: 3,
+        title: 'Densidade 2: 10 x 1\'00" (Descanso 30")',
+        desc: 'Alta densidade cardiovascular antes de alongar o tempo de série.',
+        lifts: [
+          { id: 'jerk12', name: 'Double Jerk (12 kg)', day: 'Segunda', targetSets: 10, work: '1\'00"', rest: '30"', extra: '+ 16 kg: 5x1\' (fluxo fluido controlado)' },
+          { id: 'dsnatch12', name: 'Double Half Snatch (12 kg)', day: 'Quarta', targetSets: 10, work: '1\'00"', rest: '30"', extra: 'Fluxo contínuo' },
+          { id: 'snatch16', name: 'Snatch Clássico (16 kg)', day: 'Quarta', targetSets: 10, work: '1\'00"', rest: '30"', extra: 'Alternar braços a cada série' },
+          { id: 'lc12', name: 'Double Long Cycle (12 kg)', day: 'Sexta', targetSets: 10, work: '1\'00"', rest: '30"', extra: '+ 16 kg: 5x1\' (fluxo fluido)' }
+        ]
+      },
+      {
+        id: 4,
+        title: 'Deload Ativo: 6 x 1\'00" (Descanso 1\'00")',
+        desc: 'Semana de supercompensação leve antes de subir o tempo para 1\'15".',
+        lifts: [
+          { id: 'jerk12', name: 'Double Jerk (12 kg)', day: 'Segunda', targetSets: 6, work: '1\'00"', rest: '1\'00"', extra: '+ 16 kg: 3x1\' leve' },
+          { id: 'dsnatch12', name: 'Double Half Snatch (12 kg)', day: 'Quarta', targetSets: 6, work: '1\'00"', rest: '1\'00"', extra: 'Ritmo leve e solto' },
+          { id: 'snatch16', name: 'Snatch Clássico (16 kg)', day: 'Quarta', targetSets: 6, work: '1\'00"', rest: '1\'00"', extra: '3E / 3D sem fadiga' },
+          { id: 'lc12', name: 'Double Long Cycle (12 kg)', day: 'Sexta', targetSets: 6, work: '1\'00"', rest: '1\'00"', extra: '+ 16 kg: 3x1\' leve' }
+        ]
+      },
+      {
+        id: 5,
+        title: 'Novo Degrau: 8 x 1\'15" (Duplos) & 5 x 1\'30" (Snatch 16 kg)',
+        desc: 'Primeiro aumento de tempo contínuo sob tensão (+15s nos duplos, 45s/mão no Snatch).',
+        lifts: [
+          { id: 'jerk12', name: 'Double Jerk (12 kg)', day: 'Segunda', targetSets: 8, work: '1\'15"', rest: '1\'15"', extra: '+ 16 kg: 6x1\' (10s rack / 10s overhead)' },
+          { id: 'dsnatch12', name: 'Double Half Snatch (12 kg)', day: 'Quarta', targetSets: 8, work: '1\'15"', rest: '1\'15"', extra: 'Fluxo constante' },
+          { id: 'snatch16', name: 'Snatch Clássico (16 kg)', day: 'Quarta', targetSets: 5, work: '1\'30"', rest: '1\'30"', extra: '45s cada mão (troca única na metade)' },
+          { id: 'lc12', name: 'Double Long Cycle (12 kg)', day: 'Sexta', targetSets: 8, work: '1\'15"', rest: '1\'15"', extra: '+ 16 kg: 6x1\' (10s rack / 10s overhead)' }
+        ]
+      }
+    ];
+
+    const DEFAULT_PRESETS = [
+      { label: '1\'00" / 1\'00" (Nível 1)', work: 60, rest: 60, sets: 10 },
+      { label: '1\'00" / 45" (Nível 2)', work: 60, rest: 45, sets: 10 },
+      { label: '1\'00" / 30" (Nível 3)', work: 60, rest: 30, sets: 10 },
+      { label: '1\'15" / 1\'15" (Nível 5)', work: 75, rest: 75, sets: 8 },
+      { label: '1\'30" / 1\'30" (Snatch N5)', work: 90, rest: 90, sets: 5 }
+    ];
+
+    const GPP_ITEMS = [
+      'Terça: Aquecimento Escapular na Barra (3x6 Scapular Pull-ups)',
+      'Terça: Barra Fixa Pronada — 4x3 Negativas Lentas (5-6s descendo)',
+      'Terça: Circuito Lebe Stark (3-4 voltas: Gorilla Row 16kg, Stiff Unilateral 20kg, Flexão, Core)',
+      'Quinta: Dead Hang na Barra (2x20s) + Mobilidade de Quadril',
+      'Quinta: Barra Fixa Supinada — 4x2 Isometria 4s no topo + Negativa 5s',
+      'Quinta: Força Base (Double Front Squat 16kg, Remada Serrote 20kg, Afundo & Bi-set Halteres)'
+    ];
+
+    const LOCAL_STATE_KEY = 'kb_gs_tracker_gh_v1';
+    const LOCAL_GH_CFG_KEY = 'kb_gs_gh_config_v1';
+
+    function getBlankState() {
+      return {
+        currentLevel: 1,
+        progress: { jerk12: 0, dsnatch12: 0, snatch16: 0, lc12: 0 },
+        gppChecks: {},
+        pullupBest: null,
+        customPresets: [],
+        history: []
+      };
+    }
+
+    function getDemoState() {
+      return {
+        currentLevel: 1,
+        progress: { jerk12: 5, dsnatch12: 0, snatch16: 0, lc12: 0 },
+        gppChecks: {},
+        pullupBest: null,
+        customPresets: [],
+        history: [
+          { date: 'Estreia (Exemplo)', lift: 'Double Jerk (12 kg)', result: '5/10 sets completos (parou aos 45s do 6º em diante)', status: 'Repetir (meta: 6+)' }
+        ]
+      };
+    }
+
+    let state = getBlankState();
+    let ghConfig = JSON.parse(localStorage.getItem(LOCAL_GH_CFG_KEY) || 'null');
+    let pendingResetMode = 'blank';
+    let saveTimeout = null;
+
+    function setSyncStatus(mode, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncText');
+      dot.className = 'sync-dot ' + (mode === 'saving' ? 'saving' : mode === 'error' ? 'error' : '');
+      label.textContent = text;
+    }
+
+    function utf8ToBase64(str) {
+      return btoa(unescape(encodeURIComponent(str)));
+    }
+    function base64ToUtf8(b64) {
+      return decodeURIComponent(escape(atob(b64.replace(/\n/g, ''))));
+    }
+
+    async function loadFromGithub() {
+      if (!ghConfig || !ghConfig.token) return false;
+      setSyncStatus('saving', 'Lendo treinos-log.json do GitHub...');
+      try {
+        const url = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/contents/${ghConfig.path}`;
+        const res = await fetch(url, {
+          headers: {
+            'Authorization': `Bearer ${ghConfig.token}`,
+            'Accept': 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('Falha ao ler arquivo no GitHub');
+        const data = await res.json();
+        const decoded = base64ToUtf8(data.content || '');
+        const parsed = JSON.parse(decoded || '{}');
+        if (parsed && parsed.progress) {
+          state = { ...getBlankState(), ...parsed };
+          localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(state));
+        }
+        setSyncStatus('ok', `Sincronizado com ${ghConfig.repo}/${ghConfig.path}`);
+        return true;
+      } catch (e) {
+        setSyncStatus('error', 'Erro ao ler GitHub (usando buffer local)');
+        return false;
+      }
+    }
+
+    async function pushToGithub() {
+      if (!ghConfig || !ghConfig.token) return;
+      setSyncStatus('saving', 'Gravando commit em treinos-log.json...');
+      try {
+        const url = `https://api.github.com/repos/${ghConfig.owner}/${ghConfig.repo}/contents/${ghConfig.path}`;
+        let sha = null;
+        const getRes = await fetch(url, {
+          headers: {
+            'Authorization': `Bearer ${ghConfig.token}`,
+            'Accept': 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          sha = existing.sha;
+        }
+
+        const body = {
+          message: `Atualização de treino (${new Date().toLocaleString('pt-BR')})`,
+          content: utf8ToBase64(JSON.stringify(state, null, 2))
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(url, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${ghConfig.token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+        if (!putRes.ok) throw new Error('Erro no commit');
+        setSyncStatus('ok', `Salvo no GitHub (${new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})})`);
+      } catch (e) {
+        setSyncStatus('error', 'Falha no sync GitHub (salvo no buffer local)');
+      }
+    }
+
+    function persistState() {
+      localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(state));
+      if (ghConfig && ghConfig.token) {
+        clearTimeout(saveTimeout);
+        saveTimeout = setTimeout(pushToGithub, 800);
+      } else {
+        setSyncStatus('ok', 'Salvo no buffer local do navegador');
+      }
+    }
+
+    async function initApp() {
+      const local = localStorage.getItem(LOCAL_STATE_KEY);
+      state = local ? { ...getBlankState(), ...JSON.parse(local) } : getBlankState();
+      if (ghConfig && ghConfig.token) {
+        await loadFromGithub();
+      }
+      renderAll();
+    }
+
+    function openGhModal() {
+      if (ghConfig) {
+        document.getElementById('ghOwner').value = ghConfig.owner || '';
+        document.getElementById('ghRepo').value = ghConfig.repo || '';
+        document.getElementById('ghPath').value = ghConfig.path || 'treinos-log.json';
+        document.getElementById('ghToken').value = ghConfig.token || '';
+      }
+      document.getElementById('ghModal').classList.remove('hidden');
+    }
+    function closeGhModal() {
+      document.getElementById('ghModal').classList.add('hidden');
+    }
+    async function saveGithubConfig() {
+      const owner = document.getElementById('ghOwner').value.trim();
+      const repo = document.getElementById('ghRepo').value.trim();
+      const path = document.getElementById('ghPath').value.trim() || 'treinos-log.json';
+      const token = document.getElementById('ghToken').value.trim();
+      if (!owner || !repo || !token) {
+        alert('Preencha usuário, repositório e token.');
+        return;
+      }
+      ghConfig = { owner, repo, path, token };
+      localStorage.setItem(LOCAL_GH_CFG_KEY, JSON.stringify(ghConfig));
+      closeGhModal();
+      const loaded = await loadFromGithub();
+      if (loaded) renderAll();
+      else await pushToGithub();
+    }
+    function disconnectGithub() {
+      ghConfig = null;
+      localStorage.removeItem(LOCAL_GH_CFG_KEY);
+      setSyncStatus('ok', 'Desconectado do GitHub (apenas buffer local)');
+      closeGhModal();
+    }
+
+    function renderAll() {
+      renderSport();
+      renderPresets();
+      renderGpp();
+      renderHistory();
+    }
+
+    function renderSport() {
+      const level = LEVELS.find(l => l.id === state.currentLevel) || LEVELS[0];
+      document.getElementById('levelBadge').textContent = `NÍVEL ${level.id} DE ${LEVELS.length}`;
+      document.getElementById('levelTitle').textContent = level.title;
+      document.getElementById('levelDesc').textContent = level.desc;
+
+      let completedCount = 0;
+      const grid = document.getElementById('liftsGrid');
+      grid.innerHTML = '';
+
+      level.lifts.forEach(lift => {
+        const done = Math.min(state.progress[lift.id] || 0, lift.targetSets);
+        const isMastered = done >= lift.targetSets;
+        if (isMastered) completedCount++;
+
+        const nextTarget = Math.min(done + 1, lift.targetSets);
+        const statusBadge = isMastered
+          ? `<span class="badge green">CONSOLIDADO ✓</span>`
+          : done > 0
+            ? `<span class="badge red">REPETIR (META: ${nextTarget}+ SETS)</span>`
+            : `<span class="badge amber">AGUARDANDO SESSÃO</span>`;
+
+        const card = document.createElement('div');
+        card.className = `lift-card ${isMastered ? 'mastered' : ''}`;
+        card.innerHTML = `
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <span class="lift-meta">${lift.day} • ${lift.work} / ${lift.rest}</span>
+              ${statusBadge}
+            </div>
+            <div class="lift-title">${lift.name}</div>
+            <div class="lift-meta" style="margin-top:4px;">${lift.extra}</div>
+          </div>
+          <div>
+            <div class="sets-display">${done} <span>/ ${lift.targetSets} sets completos limpos</span></div>
+            <div class="controls">
+              <button class="btn-sm" onclick="updateSet('${lift.id}', -1)">-1</button>
+              <button class="btn-sm primary" onclick="updateSet('${lift.id}', 1)">+1 Set Limpo</button>
+              <button class="btn-sm" onclick="logSession('${lift.id}')">Registrar Sessão</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      const pct = Math.round((completedCount / level.lifts.length) * 100);
+      document.getElementById('overallProgress').style.width = pct + '%';
+      document.getElementById('overallText').textContent = `${completedCount} de ${level.lifts.length} movimentos consolidados (${pct}%)`;
+
+      const unlockBtn = document.getElementById('unlockBtn');
+      if (completedCount === level.lifts.length && state.currentLevel < LEVELS.length) {
+        unlockBtn.disabled = false;
+        unlockBtn.textContent = `🔓 Desbloquear Nível ${state.currentLevel + 1}`;
+      } else if (state.currentLevel >= LEVELS.length && completedCount === level.lifts.length) {
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = '🏆 Ciclo Completo!';
+      } else {
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = `🔒 Faltam ${level.lifts.length - completedCount} movimento(s)`;
+      }
+    }
+
+    function updateSet(liftId, delta) {
+      const level = LEVELS.find(l => l.id === state.currentLevel);
+      const lift = level.lifts.find(x => x.id === liftId);
+      const current = state.progress[liftId] || 0;
+      state.progress[liftId] = Math.max(0, Math.min(lift.targetSets, current + delta));
+      persistState();
+      renderSport();
+    }
+
+    function logSession(liftId) {
+      const level = LEVELS.find(l => l.id === state.currentLevel);
+      const lift = level.lifts.find(x => x.id === liftId);
+      const done = state.progress[liftId] || 0;
+      const today = new Date().toLocaleDateString('pt-BR');
+      const status = done >= lift.targetSets
+        ? 'Meta atingida ✓'
+        : `Repetir (próxima meta: ${Math.min(done + 1, lift.targetSets)}+ sets)`;
+
+      state.history.unshift({
+        date: today,
+        lift: `${lift.name} (Nível ${level.id})`,
+        result: `${done}/${lift.targetSets} sets completos (${lift.work} / ${lift.rest})`,
+        status
+      });
+      persistState();
+      renderHistory();
+      alert(`Sessão registrada!\n${lift.name}: ${done}/${lift.targetSets} sets completos.\nStatus: ${status}`);
+    }
+
+    function unlockNextLevel() {
+      if (state.currentLevel < LEVELS.length) {
+        state.currentLevel += 1;
+        state.progress = { jerk12: 0, dsnatch12: 0, snatch16: 0, lc12: 0 };
+        persistState();
+        renderSport();
+      }
+    }
+
+    function openResetModal(mode) {
+      pendingResetMode = mode;
+      const title = document.getElementById('modalTitle');
+      const desc = document.getElementById('modalDesc');
+      const btn = document.getElementById('modalConfirmBtn');
+      if (mode === 'blank') {
+        title.textContent = 'Zerar todos os dados?';
+        desc.textContent = 'Isso vai limpar 100% dos sets de teste, histórico e recordes para você começar do zero (0/10 em tudo).';
+        btn.textContent = 'Sim, zerar tudo';
+        btn.className = 'danger';
+      } else {
+        title.textContent = 'Restaurar exemplo inicial?';
+        desc.textContent = 'Isso vai preencher o treino de estreia (5/10 sets no Double Jerk 12 kg) para fins de teste.';
+        btn.textContent = 'Restaurar exemplo';
+        btn.className = 'primary';
+      }
+      document.getElementById('resetModal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.add('hidden');
+    }
+
+    function confirmResetAction() {
+      const keepCustomPresets = state.customPresets || [];
+      state = pendingResetMode === 'blank' ? getBlankState() : getDemoState();
+      state.customPresets = keepCustomPresets;
+      persistState();
+      renderAll();
+      closeResetModal();
+    }
+
+    function clearHistoryOnly() {
+      state.history = [];
+      persistState();
+      renderHistory();
+    }
+
+    // Timer GS
+    let timerConfig = { work: 60, rest: 60, sets: 10 };
+    let timerState = { running: false, phase: 'WORK', remaining: 60, currentSet: 1, interval: null };
+
+    function formatShortSec(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      if (m === 0) return `${s}"`;
+      return `${m}'${String(s).padStart(2, '0')}"`;
+    }
+
+    function renderPresets() {
+      const box = document.getElementById('presetsContainer');
+      box.innerHTML = '';
+
+      DEFAULT_PRESETS.forEach(p => {
+        const btn = document.createElement('button');
+        btn.textContent = p.label;
+        btn.onclick = () => setTimerPreset(p.work, p.rest, p.sets);
+        box.appendChild(btn);
+      });
+
+      (state.customPresets || []).forEach((p, idx) => {
+        const chip = document.createElement('div');
+        chip.className = 'preset-chip';
+        chip.innerHTML = `
+          <button class="select-btn" onclick="setTimerPreset(${p.work}, ${p.rest}, ${p.sets})">⭐ ${p.label}</button>
+          <button class="del-btn" title="Remover tempo personalizado" onclick="deleteCustomPreset(${idx})">✕</button>
+        `;
+        box.appendChild(chip);
+      });
+    }
+
+    function addCustomPreset() {
+      const rawName = document.getElementById('customName').value.trim();
+      const work = Math.max(5, parseInt(document.getElementById('customWork').value, 10) || 60);
+      const rest = Math.max(0, parseInt(document.getElementById('customRest').value, 10) || 0);
+      const sets = Math.max(1, parseInt(document.getElementById('customSets').value, 10) || 1);
+
+      const label = rawName || `${formatShortSec(work)} / ${formatShortSec(rest)} (${sets} sets)`;
+      if (!state.customPresets) state.customPresets = [];
+      state.customPresets.push({ label, work, rest, sets });
+
+      document.getElementById('customName').value = '';
+      persistState();
+      renderPresets();
+      setTimerPreset(work, rest, sets);
+    }
+
+    function deleteCustomPreset(idx) {
+      state.customPresets.splice(idx, 1);
+      persistState();
+      renderPresets();
+    }
+
+    function beep(freq = 880, duration = 0.25) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = freq;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function setTimerPreset(work, rest, sets) {
+      pauseTimer();
+      timerConfig = { work, rest, sets };
+      timerState = { running: false, phase: 'WORK', remaining: work, currentSet: 1, interval: null };
+      updateTimerUI();
+    }
+
+    function updateTimerUI() {
+      const phaseEl = document.getElementById('timerPhase');
+      phaseEl.textContent = timerState.running
+        ? (timerState.phase === 'WORK' ? '🔥 TRABALHO (MANTENHA O RPM)' : '😮‍💨 DESCANSO')
+        : 'PRONTO / PAUSADO';
+      phaseEl.style.color = timerState.phase === 'WORK' ? 'var(--green)' : 'var(--accent)';
+      document.getElementById('timerClock').textContent = formatTime(timerState.remaining);
+      document.getElementById('timerSetInfo').textContent =
+        `Set ${timerState.currentSet} de ${timerConfig.sets} • Trabalho: ${timerConfig.work}s | Descanso: ${timerConfig.rest}s`;
+      document.getElementById('startTimerBtn').textContent = timerState.running ? '⏸ Pausar' : '▶ Iniciar';
+    }
+
+    function toggleTimer() {
+      if (timerState.running) {
+        pauseTimer();
+      } else {
+        timerState.running = true;
+        beep(880, 0.2);
+        timerState.interval = setInterval(() => {
+          timerState.remaining--;
+          if (timerState.remaining <= 3 && timerState.remaining > 0) beep(520, 0.12);
+          if (timerState.remaining <= 0) {
+            if (timerState.phase === 'WORK') {
+              if (timerState.currentSet >= timerConfig.sets || timerConfig.rest === 0) {
+                if (timerState.currentSet >= timerConfig.sets) {
+                  pauseTimer();
+                  beep(1040, 0.5);
+                  alert('Treino finalizado!');
+                  return;
+                }
+                timerState.currentSet++;
+                timerState.remaining = timerConfig.work;
+                beep(880, 0.35);
+              } else {
+                timerState.phase = 'REST';
+                timerState.remaining = timerConfig.rest;
+                beep(440, 0.35);
+              }
+            } else {
+              timerState.currentSet++;
+              timerState.phase = 'WORK';
+              timerState.remaining = timerConfig.work;
+              beep(880, 0.35);
+            }
+          }
+          updateTimerUI();
+        }, 1000);
+        updateTimerUI();
+      }
+    }
+
+    function pauseTimer() {
+      timerState.running = false;
+      clearInterval(timerState.interval);
+      updateTimerUI();
+    }
+
+    function resetTimer() {
+      setTimerPreset(timerConfig.work, timerConfig.rest, timerConfig.sets);
+    }
+
+    // GPP
+    function renderGpp() {
+      const list = document.getElementById('gppList');
+      list.innerHTML = '';
+      GPP_ITEMS.forEach((item, idx) => {
+        const checked = !!state.gppChecks[idx];
+        const label = document.createElement('label');
+        label.className = 'check-item';
+        label.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleGpp(${idx})"> <span>${item}</span>`;
+        list.appendChild(label);
+      });
+      document.getElementById('pullupBestDisplay').textContent = state.pullupBest
+        ? `Melhor marca registrada: ${state.pullupBest}`
+        : 'Melhor marca registrada: —';
+    }
+
+    function toggleGpp(idx) {
+      state.gppChecks[idx] = !state.gppChecks[idx];
+      persistState();
+    }
+
+    function resetGppChecks() {
+      state.gppChecks = {};
+      persistState();
+      renderGpp();
+    }
+
+    function savePullupRecord() {
+      const grip = document.getElementById('pullupGrip').value;
+      const secs = document.getElementById('pullupSecs').value;
+      if (!secs) return;
+      state.pullupBest = `${secs}s de descida controlada (${grip}) em ${new Date().toLocaleDateString('pt-BR')}`;
+      state.history.unshift({
+        date: new Date().toLocaleDateString('pt-BR'),
+        lift: `Barra Fixa — ${grip}`,
+        result: `${secs} segundos na descida excêntrica`,
+        status: 'Força / GPP'
+      });
+      persistState();
+      renderGpp();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const box = document.getElementById('historyList');
+      if (!state.history.length) {
+        box.innerHTML = '<p class="subtitle">Nenhuma sessão registrada ainda.</p>';
+        return;
+      }
+      box.innerHTML = state.history.map(h => `
+        <div class="log-item">
+          <div>
+            <strong>${h.lift}</strong> <span class="subtitle">(${h.date})</span><br>
+            <span class="subtitle">${h.result}</span>
+          </div>
+          <span class="badge ${h.status.includes('✓') ? 'green' : 'amber'}">${h.status}</span>
+        </div>
+      `).join('');
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `kb-sport-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      btn.classList.add('active');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
