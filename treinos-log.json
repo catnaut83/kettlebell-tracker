@@ -1,1 +1,13 @@
-{}
+{
+  "currentLevel": 1,
+  "progress": {
+    "jerk12": 3,
+    "dsnatch12": 0,
+    "snatch16": 0,
+    "lc12": 0
+  },
+  "gppChecks": {},
+  "pullupBest": null,
+  "customPresets": [],
+  "history": []
+}
