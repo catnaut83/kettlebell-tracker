@@ -1,22 +1,28 @@
 {
   "currentLevel": 2,
   "progress": {
-    "jerk12": 1,
+    "jerk12": 2,
     "dsnatch12": 1,
     "snatch16": 2,
     "lc12": 1
   },
   "liftSessions": {
-    "jerk12": 2,
+    "jerk12": 3,
     "dsnatch12": 2,
     "snatch16": 2,
     "lc12": 2
   },
-  "totalKbDays": 8,
+  "totalKbDays": 9,
   "gppChecks": {},
   "pullupBest": null,
   "customPresets": [],
   "history": [
+    {
+      "date": "Treino #9 • 16/12/2026",
+      "lift": "Double Jerk (12 kg) (Fase 2)",
+      "result": "2/2 sets limpos (1'00\" / 1'00\") • #3 neste exercício",
+      "status": "Fase concluída ✓"
+    },
     {
       "date": "Treino #8 • 16/12/2026",
       "lift": "Double Long Cycle (12 kg) (Fase 2)",
