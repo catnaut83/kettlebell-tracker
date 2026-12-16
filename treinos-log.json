@@ -1,57 +1,20 @@
 {
   "currentLevel": 1,
   "progress": {
-    "jerk12": 1,
-    "dsnatch12": 4,
-    "snatch16": 1,
-    "lc12": 1
+    "jerk12": 0,
+    "dsnatch12": 0,
+    "snatch16": 0,
+    "lc12": 0
   },
   "liftSessions": {
     "jerk12": 0,
-    "dsnatch12": 1,
-    "snatch16": 2,
-    "lc12": 2
+    "dsnatch12": 0,
+    "snatch16": 0,
+    "lc12": 0
   },
-  "totalKbDays": 5,
+  "totalKbDays": 0,
   "gppChecks": {},
   "pullupBest": null,
   "customPresets": [],
-  "history": [
-    {
-      "date": "Treino #5 • 16/12/2026",
-      "lift": "Double Long Cycle (12 kg) (Fase 1)",
-      "result": "1/1 sets limpos (1'00\" / 1'00\") • #2 neste exercício",
-      "status": "Fase concluída ✓"
-    },
-    {
-      "date": "Treino #4 • 16/12/2026",
-      "lift": "Snatch Clássico (16 kg) (Fase 1)",
-      "result": "1/1 sets limpos (1'00\" / 1'00\") • #2 neste exercício",
-      "status": "Fase concluída ✓"
-    },
-    {
-      "date": "Treino #3 • 16/12/2026",
-      "lift": "Double Half Snatch (12 kg) (Fase 1)",
-      "result": "4/1 sets limpos (1'00\" / 1'00\") • #1 neste exercício",
-      "status": "Fase concluída ✓"
-    },
-    {
-      "date": "Treino #2 • 16/12/2026",
-      "lift": "Double Long Cycle (12 kg) (Fase 1)",
-      "result": "1/1 sets limpos (1'00\" / 1'00\") • #1 neste exercício",
-      "status": "Fase concluída ✓"
-    },
-    {
-      "date": "Treino #1 • 16/12/2026",
-      "lift": "Snatch Clássico (16 kg) (Fase 1)",
-      "result": "1/1 sets limpos (1'00\" / 1'00\") • #1 neste exercício",
-      "status": "Fase concluída ✓"
-    },
-    {
-      "date": "16/12/2026",
-      "lift": "Double Jerk (12 kg) (Nível 1)",
-      "result": "1/10 sets completos (1'00\" / 1'00\")",
-      "status": "Repetir (próxima meta: 2+ sets)"
-    }
-  ]
+  "history": []
 }
