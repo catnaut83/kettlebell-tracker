@@ -9,14 +9,20 @@
   "liftSessions": {
     "jerk12": 3,
     "dsnatch12": 3,
-    "snatch16": 2,
+    "snatch16": 3,
     "lc12": 2
   },
-  "totalKbDays": 10,
+  "totalKbDays": 11,
   "gppChecks": {},
   "pullupBest": null,
   "customPresets": [],
   "history": [
+    {
+      "date": "Treino #11 • 16/12/2026",
+      "lift": "Snatch Clássico (16 kg) (Fase 2)",
+      "result": "2/2 sets limpos (1'00\" / 1'00\") • #3 neste exercício",
+      "status": "Fase concluída ✓"
+    },
     {
       "date": "Treino #10 • 16/12/2026",
       "lift": "Double Half Snatch (12 kg) (Fase 2)",
