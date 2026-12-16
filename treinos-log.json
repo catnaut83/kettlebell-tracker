@@ -1,10 +1,10 @@
 {
-  "currentLevel": 2,
+  "currentLevel": 3,
   "progress": {
-    "jerk12": 2,
-    "dsnatch12": 2,
-    "snatch16": 2,
-    "lc12": 2
+    "jerk12": 0,
+    "dsnatch12": 0,
+    "snatch16": 0,
+    "lc12": 0
   },
   "liftSessions": {
     "jerk12": 3,
