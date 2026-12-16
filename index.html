@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kettlebell Sport Tracker — GitHub Sync</title>
+  <title>Kettlebell Sport Tracker — Modo Fases</title>
   <style>
     :root {
       --bg: #0f1115;
@@ -18,6 +18,8 @@
       --green-soft: rgba(16, 185, 129, 0.15);
       --red: #ef4444;
       --red-soft: rgba(239, 68, 68, 0.14);
+      --blue: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -117,6 +119,21 @@
       gap: 12px;
       margin-bottom: 14px;
     }
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .stat-label { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-val { font-size: 1.35rem; font-weight: 800; margin-top: 2px; }
+
     .badge {
       display: inline-block;
       padding: 4px 10px;
@@ -129,6 +146,7 @@
     .badge.amber { background: var(--accent-soft); color: var(--accent); }
     .badge.green { background: var(--green-soft); color: var(--green); }
     .badge.red { background: var(--red-soft); color: var(--red); }
+    .badge.blue { background: var(--blue-soft); color: #93c5fd; }
 
     .progress-bar-bg {
       width: 100%;
@@ -162,6 +180,14 @@
     .lift-card.mastered { border-color: rgba(16, 185, 129, 0.55); }
     .lift-title { font-size: 1.05rem; font-weight: 700; }
     .lift-meta { font-size: 0.82rem; color: var(--muted); }
+    .gpp-hint {
+      font-size: 0.78rem;
+      color: #93c5fd;
+      background: var(--blue-soft);
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-top: 8px;
+    }
     .sets-display {
       font-size: 1.6rem;
       font-weight: 800;
@@ -287,7 +313,7 @@
   <header>
     <div>
       <h1>Kettlebell Sport & GPP Tracker</h1>
-      <div class="subtitle">Progressão por Nivelamento • Log no seu Repositório GitHub</div>
+      <div class="subtitle">Modo Fases (1 a 10 Sets) • Contador de Treinos Realizados</div>
       <div class="sync-badge">
         <span class="sync-dot" id="syncDot"></span>
         <span id="syncText">Buffer local ativo (configure o GitHub para sync na nuvem)</span>
@@ -302,23 +328,38 @@
   </header>
 
   <div class="tabs">
-    <button class="tab active" onclick="switchTab('sport', this)">1. Kettlebell Sport (Seg/Qua/Sex)</button>
+    <button class="tab active" onclick="switchTab('sport', this)">1. Modo Fases (Kettlebell)</button>
     <button class="tab" onclick="switchTab('timer', this)">2. Cronômetro GS</button>
-    <button class="tab" onclick="switchTab('gpp', this)">3. Força & Barra Fixa (Ter/Qui)</button>
+    <button class="tab" onclick="switchTab('gpp', this)">3. Força & Barra Fixa</button>
     <button class="tab" onclick="switchTab('history', this)">4. Histórico</button>
   </div>
 
-  <!-- ABA 1: KETTLEBELL SPORT -->
+  <!-- ABA 1: MODO FASES KETTLEBELL SPORT -->
   <section id="tab-sport">
+    <div class="stats-strip">
+      <div class="stat-box">
+        <div class="stat-label">Treinos de KB Feitos</div>
+        <div class="stat-val" id="totalKbSessionsStat">0 dias</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Fase Atual</div>
+        <div class="stat-val" id="currentPhaseStat">Fase 1 / 14</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Meta por Movimento</div>
+        <div class="stat-val" id="phaseTargetStat">1 x 1'00"</div>
+      </div>
+    </div>
+
     <div class="panel">
       <div class="level-header">
         <div>
-          <span class="badge amber" id="levelBadge">NÍVEL 1 DE 5</span>
-          <h2 id="levelTitle" style="margin-top:6px; font-size:1.15rem;">Base Técnica: 10 x 1'00" (Descanso 1'00")</h2>
-          <p class="subtitle" id="levelDesc">Complete 100% dos sets limpos nos 4 pilares para desbloquear o Nível 2.</p>
+          <span class="badge amber" id="levelBadge">FASE 1 DE 14</span>
+          <h2 id="levelTitle" style="margin-top:6px; font-size:1.15rem;">Fase 1: 1 x 1'00" (Descanso 1'00")</h2>
+          <p class="subtitle" id="levelDesc">Complete a meta limpa nos 4 movimentos para desbloquear a Fase 2.</p>
         </div>
         <button id="unlockBtn" class="success" onclick="unlockNextLevel()" disabled>
-          🔒 Desbloquear Próximo Nível
+          🔒 Desbloquear Próxima Fase
         </button>
       </div>
       <div class="progress-bar-bg">
@@ -326,7 +367,7 @@
       </div>
       <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--muted);">
         <span id="overallText">0 de 4 movimentos concluídos</span>
-        <span>Regra: repetimos o treino até bater a meta limpa</span>
+        <span>Regra: sem dias fixos — avance no seu ritmo</span>
       </div>
     </div>
 
@@ -342,7 +383,7 @@
       <div class="timer-box">
         <div class="timer-phase" id="timerPhase" style="color: var(--accent);">PRONTO PARA INICIAR</div>
         <div class="timer-clock" id="timerClock">01:00</div>
-        <div class="timer-set-info" id="timerSetInfo">Set 1 de 10 • Trabalho: 60s | Descanso: 60s</div>
+        <div class="timer-set-info" id="timerSetInfo">Set 1 de 1 • Trabalho: 60s | Descanso: 60s</div>
         <div class="controls" style="justify-content: center;">
           <button class="primary" id="startTimerBtn" onclick="toggleTimer()">▶ Iniciar</button>
           <button onclick="resetTimer()">↺ Reiniciar</button>
@@ -356,11 +397,11 @@
       <div class="custom-timer-form">
         <div class="field-group">
           <label for="customName">Nome do Preset</label>
-          <input type="text" id="customName" placeholder="Ex: Snatch 45s/45s" />
+          <input type="text" id="customName" placeholder="Ex: Fase 3 (3x1'00")" />
         </div>
         <div class="field-group">
           <label for="customWork">Trabalho (segundos)</label>
-          <input type="number" id="customWork" value="45" min="5" max="3600" />
+          <input type="number" id="customWork" value="60" min="5" max="3600" />
         </div>
         <div class="field-group">
           <label for="customRest">Descanso (segundos)</label>
@@ -368,7 +409,7 @@
         </div>
         <div class="field-group">
           <label for="customSets">Quantidade de Sets</label>
-          <input type="number" id="customSets" value="8" min="1" max="50" />
+          <input type="number" id="customSets" value="3" min="1" max="50" />
         </div>
         <div class="field-group">
           <button class="primary" onclick="addCustomPreset()">+ Salvar & Usar</button>
@@ -382,10 +423,10 @@
     <div class="panel">
       <div class="level-header">
         <div>
-          <h3>Checklist Semanal — Força Funcional & Barra</h3>
-          <p class="subtitle">Marque conforme concluir na Terça e Quinta (reinicie toda segunda-feira)</p>
+          <h3>Sessões Complementares — Força Funcional & Barra</h3>
+          <p class="subtitle">Combine livremente com as fases iniciais ou faça nos dias alternados</p>
         </div>
-        <button onclick="resetGppChecks()">Limpar Checks da Semana</button>
+        <button onclick="resetGppChecks()">Desmarcar Ciclo Atual</button>
       </div>
       <div id="gppList"></div>
     </div>
@@ -394,8 +435,8 @@
       <h3 style="margin-bottom: 10px;">Recorde na Barra Fixa (Descida Controlada)</h3>
       <div class="controls">
         <select id="pullupGrip" style="width:auto;">
-          <option value="Pronada (Terça)">Pegada Pronada (Terça)</option>
-          <option value="Supinada (Quinta)">Pegada Supinada (Quinta)</option>
+          <option value="Pegada Pronada">Pegada Pronada</option>
+          <option value="Pegada Supinada">Pegada Supinada</option>
         </select>
         <input type="number" id="pullupSecs" placeholder="Segundos descendo (ex: 6)" min="1" max="60" style="width:200px;" />
         <button class="primary" onclick="savePullupRecord()">Salvar Marca</button>
@@ -408,7 +449,7 @@
   <section id="tab-history" class="hidden">
     <div class="panel">
       <div class="level-header">
-        <h3>Histórico de Sessões Registradas</h3>
+        <h3>Histórico de Treinos Registrados</h3>
         <button onclick="clearHistoryOnly()" class="danger">Limpar Apenas Histórico</button>
       </div>
       <div id="historyList"></div>
@@ -422,7 +463,7 @@
       <p>Grava e lê automaticamente o arquivo <code>treinos-log.json</code> direto no seu repositório (funciona em qualquer PC ou celular).</p>
       <div class="field-group">
         <label>Seu usuário do GitHub</label>
-        <input type="text" id="ghOwner" placeholder="ex: carolinelopez" />
+        <input type="text" id="ghOwner" placeholder="ex: catnaut83" />
       </div>
       <div class="field-group">
         <label>Nome do Repositório</label>
@@ -448,7 +489,7 @@
   <div id="resetModal" class="modal-backdrop hidden">
     <div class="modal-card">
       <h3 id="modalTitle">Zerar todos os dados?</h3>
-      <p id="modalDesc">Isso apagará todos os sets registrados, histórico e recordes no buffer e no arquivo do GitHub.</p>
+      <p id="modalDesc">Isso apagará todos os sets registrados, contadores e histórico para você começar da Fase 1.</p>
       <div class="modal-actions">
         <button onclick="closeResetModal()">Cancelar</button>
         <button id="modalConfirmBtn" class="danger" onclick="confirmResetAction()">Sim, zerar tudo</button>
@@ -457,79 +498,110 @@
   </div>
 
   <script>
-    const LEVELS = [
-      {
-        id: 1,
-        title: 'Base Técnica: 10 x 1\'00" (Descanso 1\'00")',
-        desc: 'Construa os 10 sets completos com técnica limpa antes de cortar o descanso.',
-        lifts: [
-          { id: 'jerk12', name: 'Double Jerk (12 kg)', day: 'Segunda', targetSets: 10, work: '1\'00"', rest: '1\'00"', extra: '+ 16 kg: 5x1\' (10s rack / 10s overhead)' },
-          { id: 'dsnatch12', name: 'Double Half Snatch (12 kg)', day: 'Quarta', targetSets: 10, work: '1\'00"', rest: '1\'00"', extra: 'Descer pelo rack para poupar mãos' },
-          { id: 'snatch16', name: 'Snatch Clássico (16 kg)', day: 'Quarta', targetSets: 10, work: '1\'00"', rest: '1\'00"', extra: 'Alternar braços a cada série (5E / 5D)' },
-          { id: 'lc12', name: 'Double Long Cycle (12 kg)', day: 'Sexta', targetSets: 10, work: '1\'00"', rest: '1\'00"', extra: '+ 16 kg: 5x1\' (10s rack / 10s overhead)' }
-        ]
-      },
-      {
-        id: 2,
-        title: 'Densidade 1: 10 x 1\'00" (Descanso 45")',
-        desc: 'Mesmo volume de trabalho com 15s a menos de recuperação entre sets.',
-        lifts: [
-          { id: 'jerk12', name: 'Double Jerk (12 kg)', day: 'Segunda', targetSets: 10, work: '1\'00"', rest: '45"', extra: '+ 16 kg: 5x1\' (5s rack / 5s overhead)' },
-          { id: 'dsnatch12', name: 'Double Half Snatch (12 kg)', day: 'Quarta', targetSets: 10, work: '1\'00"', rest: '45"', extra: 'Ritmo constante 10-12 rpm' },
-          { id: 'snatch16', name: 'Snatch Clássico (16 kg)', day: 'Quarta', targetSets: 10, work: '1\'00"', rest: '45"', extra: 'Alternar braços a cada série' },
-          { id: 'lc12', name: 'Double Long Cycle (12 kg)', day: 'Sexta', targetSets: 10, work: '1\'00"', rest: '45"', extra: '+ 16 kg: 5x1\' (5s rack / 5s overhead)' }
-        ]
-      },
-      {
-        id: 3,
-        title: 'Densidade 2: 10 x 1\'00" (Descanso 30")',
-        desc: 'Alta densidade cardiovascular antes de alongar o tempo de série.',
-        lifts: [
-          { id: 'jerk12', name: 'Double Jerk (12 kg)', day: 'Segunda', targetSets: 10, work: '1\'00"', rest: '30"', extra: '+ 16 kg: 5x1\' (fluxo fluido controlado)' },
-          { id: 'dsnatch12', name: 'Double Half Snatch (12 kg)', day: 'Quarta', targetSets: 10, work: '1\'00"', rest: '30"', extra: 'Fluxo contínuo' },
-          { id: 'snatch16', name: 'Snatch Clássico (16 kg)', day: 'Quarta', targetSets: 10, work: '1\'00"', rest: '30"', extra: 'Alternar braços a cada série' },
-          { id: 'lc12', name: 'Double Long Cycle (12 kg)', day: 'Sexta', targetSets: 10, work: '1\'00"', rest: '30"', extra: '+ 16 kg: 5x1\' (fluxo fluido)' }
-        ]
-      },
-      {
-        id: 4,
-        title: 'Deload Ativo: 6 x 1\'00" (Descanso 1\'00")',
-        desc: 'Semana de supercompensação leve antes de subir o tempo para 1\'15".',
-        lifts: [
-          { id: 'jerk12', name: 'Double Jerk (12 kg)', day: 'Segunda', targetSets: 6, work: '1\'00"', rest: '1\'00"', extra: '+ 16 kg: 3x1\' leve' },
-          { id: 'dsnatch12', name: 'Double Half Snatch (12 kg)', day: 'Quarta', targetSets: 6, work: '1\'00"', rest: '1\'00"', extra: 'Ritmo leve e solto' },
-          { id: 'snatch16', name: 'Snatch Clássico (16 kg)', day: 'Quarta', targetSets: 6, work: '1\'00"', rest: '1\'00"', extra: '3E / 3D sem fadiga' },
-          { id: 'lc12', name: 'Double Long Cycle (12 kg)', day: 'Sexta', targetSets: 6, work: '1\'00"', rest: '1\'00"', extra: '+ 16 kg: 3x1\' leve' }
-        ]
-      },
-      {
-        id: 5,
-        title: 'Novo Degrau: 8 x 1\'15" (Duplos) & 5 x 1\'30" (Snatch 16 kg)',
-        desc: 'Primeiro aumento de tempo contínuo sob tensão (+15s nos duplos, 45s/mão no Snatch).',
-        lifts: [
-          { id: 'jerk12', name: 'Double Jerk (12 kg)', day: 'Segunda', targetSets: 8, work: '1\'15"', rest: '1\'15"', extra: '+ 16 kg: 6x1\' (10s rack / 10s overhead)' },
-          { id: 'dsnatch12', name: 'Double Half Snatch (12 kg)', day: 'Quarta', targetSets: 8, work: '1\'15"', rest: '1\'15"', extra: 'Fluxo constante' },
-          { id: 'snatch16', name: 'Snatch Clássico (16 kg)', day: 'Quarta', targetSets: 5, work: '1\'30"', rest: '1\'30"', extra: '45s cada mão (troca única na metade)' },
-          { id: 'lc12', name: 'Double Long Cycle (12 kg)', day: 'Sexta', targetSets: 8, work: '1\'15"', rest: '1\'15"', extra: '+ 16 kg: 6x1\' (10s rack / 10s overhead)' }
-        ]
+    function buildLevels() {
+      const list = [];
+      for (let s = 1; s <= 10; s++) {
+        let gppNote = '';
+        if (s <= 3) gppNote = 'Complemento sugerido: +15 min de funcional leve (agachamento, remada e core) após o set.';
+        else if (s <= 6) gppNote = 'Complemento sugerido: +10 min de mobilidade e barra fixa leve após os sets.';
+        else gppNote = 'Bloco principal completo: feche com alongamento de ombros e antebraços.';
+
+        const heavyNote = s <= 4
+          ? 'Opcional: 1 a 2 sets de 30s rack hold com 16 kg'
+          : 'Opcional: 3 sets de 45s-1\' com 16 kg (pausa 5s rack/overhead)';
+
+        list.push({
+          id: s,
+          shortMeta: `${s} x 1'00"`,
+          title: `Fase ${s}: ${s} x 1'00" (Descanso 1'00")`,
+          desc: s === 1
+            ? 'Fase de partida: faça 1 minuto limpo e controlado em cada movimento para desbloquear a Fase 2.'
+            : `Complete ${s} sets limpos de 1 minuto em todos os 4 movimentos para liberar a Fase ${s + 1}.`,
+          gppNote,
+          lifts: [
+            { id: 'jerk12', name: 'Double Jerk (12 kg)', targetSets: s, work: '1\'00"', rest: '1\'00"', extra: `Ritmo solto (8-10 rpm) • ${heavyNote}` },
+            { id: 'dsnatch12', name: 'Double Half Snatch (12 kg)', targetSets: s, work: '1\'00"', rest: '1\'00"', extra: 'Descer pelo rack para poupar a pele das mãos' },
+            { id: 'snatch16', name: 'Snatch Clássico (16 kg)', targetSets: s, work: '1\'00"', rest: '1\'00"', extra: s === 1 ? '30s cada braço (troca única)' : 'Alterne os braços entre os sets' },
+            { id: 'lc12', name: 'Double Long Cycle (12 kg)', targetSets: s, work: '1\'00"', rest: '1\'00"', extra: `Ritmo calmo (6-8 rpm) • ${heavyNote}` }
+          ]
+        });
       }
-    ];
+
+      // Fases Avançadas (11 a 14) após conquistar os 10 sets
+      list.push(
+        {
+          id: 11,
+          shortMeta: '10 x 1\'00" (45")',
+          title: 'Fase 11 (Densidade 1): 10 x 1\'00" (Descanso 45")',
+          desc: 'Você conquistou os 10 sets! Agora reduza o descanso para 45 segundos.',
+          gppNote: 'Mantenha os treinos de força e barra fixa em dias alternados.',
+          lifts: [
+            { id: 'jerk12', name: 'Double Jerk (12 kg)', targetSets: 10, work: '1\'00"', rest: '45"', extra: '+ 16 kg: 4x1\' (pausa 5s rack / 5s overhead)' },
+            { id: 'dsnatch12', name: 'Double Half Snatch (12 kg)', targetSets: 10, work: '1\'00"', rest: '45"', extra: 'Ritmo constante 10-12 rpm' },
+            { id: 'snatch16', name: 'Snatch Clássico (16 kg)', targetSets: 10, work: '1\'00"', rest: '45"', extra: 'Alternar braços a cada série' },
+            { id: 'lc12', name: 'Double Long Cycle (12 kg)', targetSets: 10, work: '1\'00"', rest: '45"', extra: '+ 16 kg: 4x1\' (pausa 5s rack / 5s overhead)' }
+          ]
+        },
+        {
+          id: 12,
+          shortMeta: '10 x 1\'00" (30")',
+          title: 'Fase 12 (Densidade 2): 10 x 1\'00" (Descanso 30")',
+          desc: 'Alta densidade cardiovascular antes de aumentar a duração contínua.',
+          gppNote: 'Priorize recuperação e sono nesta fase mais densa.',
+          lifts: [
+            { id: 'jerk12', name: 'Double Jerk (12 kg)', targetSets: 10, work: '1\'00"', rest: '30"', extra: '+ 16 kg: 4x1\' fluido' },
+            { id: 'dsnatch12', name: 'Double Half Snatch (12 kg)', targetSets: 10, work: '1\'00"', rest: '30"', extra: 'Fluxo contínuo' },
+            { id: 'snatch16', name: 'Snatch Clássico (16 kg)', targetSets: 10, work: '1\'00"', rest: '30"', extra: 'Alternar braços a cada série' },
+            { id: 'lc12', name: 'Double Long Cycle (12 kg)', targetSets: 10, work: '1\'00"', rest: '30"', extra: '+ 16 kg: 4x1\' fluido' }
+          ]
+        },
+        {
+          id: 13,
+          shortMeta: '6 x 1\'00" (Deload)',
+          title: 'Fase 13 (Deload Ativo): 6 x 1\'00" (Descanso 1\'00")',
+          desc: 'Semana de supercompensação leve antes de subir o tempo para 1\'15".',
+          gppNote: 'Sessão regenerativa: termine com bastante energia sobrando.',
+          lifts: [
+            { id: 'jerk12', name: 'Double Jerk (12 kg)', targetSets: 6, work: '1\'00"', rest: '1\'00"', extra: '+ 16 kg: 3x1\' leve' },
+            { id: 'dsnatch12', name: 'Double Half Snatch (12 kg)', targetSets: 6, work: '1\'00"', rest: '1\'00"', extra: 'Ritmo leve e solto' },
+            { id: 'snatch16', name: 'Snatch Clássico (16 kg)', targetSets: 6, work: '1\'00"', rest: '1\'00"', extra: '3E / 3D sem fadiga' },
+            { id: 'lc12', name: 'Double Long Cycle (12 kg)', targetSets: 6, work: '1\'00"', rest: '1\'00"', extra: '+ 16 kg: 3x1\' leve' }
+          ]
+        },
+        {
+          id: 14,
+          shortMeta: '8 x 1\'15" / 1\'30"',
+          title: 'Fase 14 (Novo Degrau): 8 x 1\'15" (Duplos) & 5 x 1\'30" (Snatch 16 kg)',
+          desc: 'Primeiro aumento de tempo contínuo sob tensão (+15s nos duplos, 45s/mão no Snatch).',
+          gppNote: 'Parabéns por chegar ao novo patamar de tempo!',
+          lifts: [
+            { id: 'jerk12', name: 'Double Jerk (12 kg)', targetSets: 8, work: '1\'15"', rest: '1\'15"', extra: '+ 16 kg: 5x1\' (10s rack / 10s overhead)' },
+            { id: 'dsnatch12', name: 'Double Half Snatch (12 kg)', targetSets: 8, work: '1\'15"', rest: '1\'15"', extra: 'Fluxo constante' },
+            { id: 'snatch16', name: 'Snatch Clássico (16 kg)', targetSets: 5, work: '1\'30"', rest: '1\'30"', extra: '45s cada mão (troca única na metade)' },
+            { id: 'lc12', name: 'Double Long Cycle (12 kg)', targetSets: 8, work: '1\'15"', rest: '1\'15"', extra: '+ 16 kg: 5x1\' (10s rack / 10s overhead)' }
+          ]
+        }
+      );
+      return list;
+    }
+
+    const LEVELS = buildLevels();
 
     const DEFAULT_PRESETS = [
-      { label: '1\'00" / 1\'00" (Nível 1)', work: 60, rest: 60, sets: 10 },
-      { label: '1\'00" / 45" (Nível 2)', work: 60, rest: 45, sets: 10 },
-      { label: '1\'00" / 30" (Nível 3)', work: 60, rest: 30, sets: 10 },
-      { label: '1\'15" / 1\'15" (Nível 5)', work: 75, rest: 75, sets: 8 },
-      { label: '1\'30" / 1\'30" (Snatch N5)', work: 90, rest: 90, sets: 5 }
+      { label: 'Fases 1-10 (1\'00" / 1\'00")', work: 60, rest: 60, sets: 10 },
+      { label: 'Fase 11 (1\'00" / 45")', work: 60, rest: 45, sets: 10 },
+      { label: 'Fase 12 (1\'00" / 30")', work: 60, rest: 30, sets: 10 },
+      { label: 'Fase 14 (1\'15" / 1\'15")', work: 75, rest: 75, sets: 8 },
+      { label: 'Snatch F14 (1\'30" / 1\'30")', work: 90, rest: 90, sets: 5 }
     ];
 
     const GPP_ITEMS = [
-      'Terça: Aquecimento Escapular na Barra (3x6 Scapular Pull-ups)',
-      'Terça: Barra Fixa Pronada — 4x3 Negativas Lentas (5-6s descendo)',
-      'Terça: Circuito Lebe Stark (3-4 voltas: Gorilla Row 16kg, Stiff Unilateral 20kg, Flexão, Core)',
-      'Quinta: Dead Hang na Barra (2x20s) + Mobilidade de Quadril',
-      'Quinta: Barra Fixa Supinada — 4x2 Isometria 4s no topo + Negativa 5s',
-      'Quinta: Força Base (Double Front Squat 16kg, Remada Serrote 20kg, Afundo & Bi-set Halteres)'
+      'Barra Fixa: Aquecimento Escapular (3x6 Scapular Pull-ups)',
+      'Barra Fixa Pronada: 4x3 Negativas Lentas (5-6s descendo)',
+      'Circuito Funcional A: Gorilla Row 16kg, Stiff Unilateral 20kg, Flexão & Core',
+      'Barra Fixa: Dead Hang (2x20s) + Mobilidade de Quadril',
+      'Barra Fixa Supinada: 4x2 Isometria 4s no topo + Negativa 5s',
+      'Força Base B: Double Front Squat 16kg, Remada Serrote 20kg, Afundo & Halteres'
     ];
 
     const LOCAL_STATE_KEY = 'kb_gs_tracker_gh_v1';
@@ -539,6 +611,8 @@
       return {
         currentLevel: 1,
         progress: { jerk12: 0, dsnatch12: 0, snatch16: 0, lc12: 0 },
+        liftSessions: { jerk12: 0, dsnatch12: 0, snatch16: 0, lc12: 0 },
+        totalKbDays: 0,
         gppChecks: {},
         pullupBest: null,
         customPresets: [],
@@ -549,12 +623,14 @@
     function getDemoState() {
       return {
         currentLevel: 1,
-        progress: { jerk12: 5, dsnatch12: 0, snatch16: 0, lc12: 0 },
+        progress: { jerk12: 1, dsnatch12: 0, snatch16: 0, lc12: 0 },
+        liftSessions: { jerk12: 1, dsnatch12: 0, snatch16: 0, lc12: 0 },
+        totalKbDays: 1,
         gppChecks: {},
         pullupBest: null,
         customPresets: [],
         history: [
-          { date: 'Estreia (Exemplo)', lift: 'Double Jerk (12 kg)', result: '5/10 sets completos (parou aos 45s do 6º em diante)', status: 'Repetir (meta: 6+)' }
+          { date: 'Treino #1 (Exemplo)', lift: 'Double Jerk (12 kg) — Fase 1', result: '1/1 set completo (1\'00" / 1\'00")', status: 'Fase concluída ✓' }
         ]
       };
     }
@@ -625,7 +701,7 @@
         }
 
         const body = {
-          message: `Atualização de treino (${new Date().toLocaleString('pt-BR')})`,
+          message: `Treino #${state.totalKbDays || 0} (${new Date().toLocaleString('pt-BR')})`,
           content: utf8ToBase64(JSON.stringify(state, null, 2))
         };
         if (sha) body.sha = sha;
@@ -709,7 +785,13 @@
 
     function renderSport() {
       const level = LEVELS.find(l => l.id === state.currentLevel) || LEVELS[0];
-      document.getElementById('levelBadge').textContent = `NÍVEL ${level.id} DE ${LEVELS.length}`;
+      const totalDays = state.totalKbDays || 0;
+
+      document.getElementById('totalKbSessionsStat').textContent = `${totalDays} ${totalDays === 1 ? 'treino' : 'treinos'}`;
+      document.getElementById('currentPhaseStat').textContent = `Fase ${level.id} / ${LEVELS.length}`;
+      document.getElementById('phaseTargetStat').textContent = level.shortMeta;
+
+      document.getElementById('levelBadge').textContent = `FASE ${level.id} DE ${LEVELS.length}`;
       document.getElementById('levelTitle').textContent = level.title;
       document.getElementById('levelDesc').textContent = level.desc;
 
@@ -719,33 +801,35 @@
 
       level.lifts.forEach(lift => {
         const done = Math.min(state.progress[lift.id] || 0, lift.targetSets);
+        const liftCount = (state.liftSessions && state.liftSessions[lift.id]) || 0;
         const isMastered = done >= lift.targetSets;
         if (isMastered) completedCount++;
 
         const nextTarget = Math.min(done + 1, lift.targetSets);
         const statusBadge = isMastered
-          ? `<span class="badge green">CONSOLIDADO ✓</span>`
+          ? `<span class="badge green">FASE OK ✓</span>`
           : done > 0
-            ? `<span class="badge red">REPETIR (META: ${nextTarget}+ SETS)</span>`
-            : `<span class="badge amber">AGUARDANDO SESSÃO</span>`;
+            ? `<span class="badge red">META: ${nextTarget}/${lift.targetSets} SETS</span>`
+            : `<span class="badge amber">PENDENTE</span>`;
 
         const card = document.createElement('div');
         card.className = `lift-card ${isMastered ? 'mastered' : ''}`;
         card.innerHTML = `
           <div>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-              <span class="lift-meta">${lift.day} • ${lift.work} / ${lift.rest}</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap;">
+              <span class="badge blue">Treinos feitos: ${liftCount}</span>
               ${statusBadge}
             </div>
             <div class="lift-title">${lift.name}</div>
-            <div class="lift-meta" style="margin-top:4px;">${lift.extra}</div>
+            <div class="lift-meta" style="margin-top:4px;">${lift.work} / ${lift.rest} • ${lift.extra}</div>
+            <div class="gpp-hint">💡 ${level.gppNote}</div>
           </div>
           <div>
-            <div class="sets-display">${done} <span>/ ${lift.targetSets} sets completos limpos</span></div>
+            <div class="sets-display">${done} <span>/ ${lift.targetSets} ${lift.targetSets === 1 ? 'set limpo' : 'sets limpos'}</span></div>
             <div class="controls">
               <button class="btn-sm" onclick="updateSet('${lift.id}', -1)">-1</button>
               <button class="btn-sm primary" onclick="updateSet('${lift.id}', 1)">+1 Set Limpo</button>
-              <button class="btn-sm" onclick="logSession('${lift.id}')">Registrar Sessão</button>
+              <button class="btn-sm" onclick="logSession('${lift.id}')">Registrar Treino</button>
             </div>
           </div>
         `;
@@ -754,18 +838,28 @@
 
       const pct = Math.round((completedCount / level.lifts.length) * 100);
       document.getElementById('overallProgress').style.width = pct + '%';
-      document.getElementById('overallText').textContent = `${completedCount} de ${level.lifts.length} movimentos consolidados (${pct}%)`;
+      document.getElementById('overallText').textContent = `${completedCount} de ${level.lifts.length} movimentos concluídos (${pct}%)`;
 
       const unlockBtn = document.getElementById('unlockBtn');
       if (completedCount === level.lifts.length && state.currentLevel < LEVELS.length) {
         unlockBtn.disabled = false;
-        unlockBtn.textContent = `🔓 Desbloquear Nível ${state.currentLevel + 1}`;
+        unlockBtn.textContent = `🔓 Desbloquear Fase ${state.currentLevel + 1}`;
       } else if (state.currentLevel >= LEVELS.length && completedCount === level.lifts.length) {
         unlockBtn.disabled = true;
-        unlockBtn.textContent = '🏆 Ciclo Completo!';
+        unlockBtn.textContent = '🏆 Todas as Fases Concluídas!';
       } else {
         unlockBtn.disabled = true;
         unlockBtn.textContent = `🔒 Faltam ${level.lifts.length - completedCount} movimento(s)`;
+      }
+
+      // Sincroniza preset padrão do timer com a fase atual se estiver parado
+      if (!timerState.running && timerState.currentSet === 1 && timerState.remaining === timerConfig.work) {
+        const sampleLift = level.lifts[0];
+        const workSec = sampleLift.work.includes('1\'15') ? 75 : 60;
+        const restSec = sampleLift.rest === '45"' ? 45 : sampleLift.rest === '30"' ? 30 : workSec;
+        timerConfig = { work: workSec, rest: restSec, sets: sampleLift.targetSets };
+        timerState.remaining = workSec;
+        updateTimerUI();
       }
     }
 
@@ -782,20 +876,30 @@
       const level = LEVELS.find(l => l.id === state.currentLevel);
       const lift = level.lifts.find(x => x.id === liftId);
       const done = state.progress[liftId] || 0;
+      if (done === 0) {
+        alert('Marque pelo menos +1 Set Limpo antes de registrar o treino.');
+        return;
+      }
+
+      if (!state.liftSessions) state.liftSessions = { jerk12: 0, dsnatch12: 0, snatch16: 0, lc12: 0 };
+      state.liftSessions[liftId] = (state.liftSessions[liftId] || 0) + 1;
+      state.totalKbDays = (state.totalKbDays || 0) + 1;
+
       const today = new Date().toLocaleDateString('pt-BR');
       const status = done >= lift.targetSets
-        ? 'Meta atingida ✓'
-        : `Repetir (próxima meta: ${Math.min(done + 1, lift.targetSets)}+ sets)`;
+        ? 'Fase concluída ✓'
+        : `Repetir (próxima meta: ${Math.min(done + 1, lift.targetSets)}/${lift.targetSets})`;
 
       state.history.unshift({
-        date: today,
-        lift: `${lift.name} (Nível ${level.id})`,
-        result: `${done}/${lift.targetSets} sets completos (${lift.work} / ${lift.rest})`,
+        date: `Treino #${state.totalKbDays} • ${today}`,
+        lift: `${lift.name} (Fase ${level.id})`,
+        result: `${done}/${lift.targetSets} sets limpos (${lift.work} / ${lift.rest}) • #${state.liftSessions[liftId]} neste exercício`,
         status
       });
       persistState();
+      renderSport();
       renderHistory();
-      alert(`Sessão registrada!\n${lift.name}: ${done}/${lift.targetSets} sets completos.\nStatus: ${status}`);
+      alert(`Treino #${state.totalKbDays} registrado!\n${lift.name}: ${done}/${lift.targetSets} sets limpos.\nStatus: ${status}`);
     }
 
     function unlockNextLevel() {
@@ -814,12 +918,12 @@
       const btn = document.getElementById('modalConfirmBtn');
       if (mode === 'blank') {
         title.textContent = 'Zerar todos os dados?';
-        desc.textContent = 'Isso vai limpar 100% dos sets de teste, histórico e recordes para você começar do zero (0/10 em tudo).';
+        desc.textContent = 'Isso vai limpar 100% dos sets, contadores de dias e histórico para você começar da Fase 1 (0 treinos).';
         btn.textContent = 'Sim, zerar tudo';
         btn.className = 'danger';
       } else {
         title.textContent = 'Restaurar exemplo inicial?';
-        desc.textContent = 'Isso vai preencher o treino de estreia (5/10 sets no Double Jerk 12 kg) para fins de teste.';
+        desc.textContent = 'Isso vai preencher o Treino #1 (1/1 set limpo na Fase 1 do Double Jerk 12 kg) para fins de teste.';
         btn.textContent = 'Restaurar exemplo';
         btn.className = 'primary';
       }
@@ -846,7 +950,7 @@
     }
 
     // Timer GS
-    let timerConfig = { work: 60, rest: 60, sets: 10 };
+    let timerConfig = { work: 60, rest: 60, sets: 1 };
     let timerState = { running: false, phase: 'WORK', remaining: 60, currentSet: 1, interval: null };
 
     function formatShortSec(sec) {
@@ -1034,7 +1138,7 @@
     function renderHistory() {
       const box = document.getElementById('historyList');
       if (!state.history.length) {
-        box.innerHTML = '<p class="subtitle">Nenhuma sessão registrada ainda.</p>';
+        box.innerHTML = '<p class="subtitle">Nenhum treino registrado ainda.</p>';
         return;
       }
       box.innerHTML = state.history.map(h => `
