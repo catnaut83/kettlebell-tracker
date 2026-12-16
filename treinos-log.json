@@ -9,14 +9,20 @@
   "liftSessions": {
     "jerk12": 0,
     "dsnatch12": 0,
-    "snatch16": 0,
+    "snatch16": 1,
     "lc12": 0
   },
-  "totalKbDays": 0,
+  "totalKbDays": 1,
   "gppChecks": {},
   "pullupBest": null,
   "customPresets": [],
   "history": [
+    {
+      "date": "Treino #1 • 16/12/2026",
+      "lift": "Snatch Clássico (16 kg) (Fase 1)",
+      "result": "1/1 sets limpos (1'00\" / 1'00\") • #1 neste exercício",
+      "status": "Fase concluída ✓"
+    },
     {
       "date": "16/12/2026",
       "lift": "Double Jerk (12 kg) (Nível 1)",
