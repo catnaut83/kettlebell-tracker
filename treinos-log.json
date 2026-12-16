@@ -10,13 +10,19 @@
     "jerk12": 4,
     "dsnatch12": 4,
     "snatch16": 4,
-    "lc12": 3
+    "lc12": 4
   },
-  "totalKbDays": 15,
+  "totalKbDays": 16,
   "gppChecks": {},
   "pullupBest": null,
   "customPresets": [],
   "history": [
+    {
+      "date": "Treino #16 • 16/12/2026",
+      "lift": "Double Long Cycle (12 kg) (Fase 3)",
+      "result": "3/3 sets limpos (1'00\" / 1'00\") • #4 neste exercício",
+      "status": "Fase concluída ✓"
+    },
     {
       "date": "Treino #15 • 16/12/2026",
       "lift": "Snatch Clássico (16 kg) (Fase 3)",
