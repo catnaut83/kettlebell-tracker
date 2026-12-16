@@ -2,21 +2,27 @@
   "currentLevel": 3,
   "progress": {
     "jerk12": 3,
-    "dsnatch12": 0,
+    "dsnatch12": 3,
     "snatch16": 0,
     "lc12": 0
   },
   "liftSessions": {
     "jerk12": 4,
-    "dsnatch12": 3,
+    "dsnatch12": 4,
     "snatch16": 3,
     "lc12": 3
   },
-  "totalKbDays": 13,
+  "totalKbDays": 14,
   "gppChecks": {},
   "pullupBest": null,
   "customPresets": [],
   "history": [
+    {
+      "date": "Treino #14 • 16/12/2026",
+      "lift": "Double Half Snatch (12 kg) (Fase 3)",
+      "result": "3/3 sets limpos (1'00\" / 1'00\") • #4 neste exercício",
+      "status": "Fase concluída ✓"
+    },
     {
       "date": "Treino #13 • 16/12/2026",
       "lift": "Double Jerk (12 kg) (Fase 3)",
