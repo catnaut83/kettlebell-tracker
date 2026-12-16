@@ -3,9 +3,16 @@
   "progress": {
     "jerk12": 1,
     "dsnatch12": 4,
+    "snatch16": 1,
+    "lc12": 0
+  },
+  "liftSessions": {
+    "jerk12": 0,
+    "dsnatch12": 0,
     "snatch16": 0,
     "lc12": 0
   },
+  "totalKbDays": 0,
   "gppChecks": {},
   "pullupBest": null,
   "customPresets": [],
